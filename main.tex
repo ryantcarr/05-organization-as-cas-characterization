@@ -1,3 +1,31 @@
+% =====================================================================
+% Paper 5 — Organization-as-CAS Characterization (Rung 3 of the calibration ladder)
+% Draft v0.1 (methods-forward), 2026-06-11
+%
+% Drafting basis and traceability:
+%   - Practicum proposal: sections/methodology.tex (OHRA construction + freeze,
+%     Three-Layer Validation Logic, Step 3 / RQ2.2-2.3, boundary analysis RQ2.4,
+%     tab:refinement-map, Phase-3 bridge and pilot protocol),
+%     sections/research_objectives.tex (RQ2.2-2.4, RQ3.1),
+%     sections/background.tex (org health, OHI/DOCS, measurement gap, LLM limits)
+%   - oha-simulation-v2: docs/FORWARD_PLAN.md (Phase 8; Revision-1 items 1, 4, 8),
+%     docs/specs/SRS.md (CON-008, CON-009, SR-ANA-002/009/010, SR-INS-002/004,
+%     SR-EXP-006/007, SR-DYN-005/006, OQ-INS-3, OQ-DYN-3),
+%     docs/design/sdd/SDD-DYN.md (DD-DYN-001/002), SDD-ANA (CSC-ANA-CHR),
+%     SDD-VAL (ScopeGuard)
+%   - v1 threats register: oha-simulation/docs/THREATS_TO_VALIDITY.md (T1-T5,
+%     defensible reframe; T3 is central to this paper)
+%   - Companion paper: 04-family-as-cas-calibration/main.tex (structural template;
+%     Rung-2 freeze is this paper's input)
+%   - Gap register: MISSING_INFO_PLAN.md in this folder (G1-G12)
+%
+% Status: METHODS-FORWARD WORKING DRAFT. Sections 1-5 are full prose.
+% Section 6 (Results) contains pre-registered shells only; no Rung-3 runs exist
+% (they are FORWARD_PLAN Phase 8, after the Rung-2 freeze). The OHRA does not
+% yet exist (gap G1). No characterization value in this draft is real; every
+% later-phase value is flagged \pending{}. Literature claims not yet verified
+% against primary sources are flagged \lead{}.
+% =====================================================================
 \documentclass[12pt, letterpaper]{article}
 
 \usepackage[utf8]{inputenc}
@@ -7,44 +35,447 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds}
 \usepackage{hyperref}
 \usepackage[style=apa, backend=biber]{biblatex}
 
 \addbibresource{references.bib}
 \onehalfspacing
 
-\title{Organization-as-CAS Characterization of the Organizational Health Assessment}
-\author{Ryan Carr}
-\date{\today}
+% --- Draft-discipline macros -----------------------------------------
+% \lead{}    : a literature claim that is a LEAD, not a verified source.
+%              Must be cleared through docs/experiments/citation_verification.md
+%              (org set, gap G12) before submission.
+% \pending{} : a value/result that cannot exist until a later program phase.
+\newcommand{\lead}[1]{\textcolor{red!65!black}{\textbf{[LEAD --- verify before citing: #1]}}}
+\newcommand{\pending}[1]{\textcolor{blue!55!black}{\textbf{[PENDING --- #1]}}}
+
+\title{Organization-as-CAS Characterization of the\\Organizational Health Assessment\thanks{Working title, matching the program's planned-papers register. The operative verb is \emph{characterization}: this rung of the program produces a predicted measurement profile and refinement priorities under explicit uncertainty, not validity evidence of any kind (Section~\ref{sec:intro}, claims boundary).}}
+\author{Ryan Carr\\Colorado State University}
+\date{Draft v0.1 --- \today}
 
 \begin{document}
 
 \maketitle
 
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\small\textbf{Draft status.} Methods-forward working draft. Sections~1--5 are complete prose; Section~6 contains pre-registered result shells to be populated when the Rung-3 characterization executes (program plan Phase~8, after the Rung-2 freeze). The OHRA comparator is specified here but not yet constructed (gap~G1). Red \textbf{[LEAD]} flags mark literature claims not yet verified against primary sources; blue \textbf{[PENDING]} flags mark values that cannot exist before later program phases. Neither flag class may survive into a submitted version.
+\end{minipage}}
+\end{center}
+
 \begin{abstract}
-TODO: Summarize the simulated characterization of the Organizational Health Assessment against the OHRA comparator.
+\noindent Large language model (LLM) respondent simulation can characterize a survey instrument before large-scale empirical validation is feasible --- but only with its confidence bounded by demonstrated calibration. This paper specifies the top rung of a three-rung calibration ladder: computational characterization of the Organizational Health Assessment (OHA), a brief six-domain organizational-health screener, against the Organizational Health Reference Assessment (OHRA), a public-domain reference-class comparator assembled for this program from established organizational-health frameworks. Unlike the clinical and family rungs below it, the organizational rung has no published benchmark to calibrate against: both instruments are novel, so no instrument-specific answers exist in any training corpus. Their items nevertheless inhabit the engagement- and climate-survey genre that is plausibly well represented there, so contamination does not vanish at this rung --- it inverts from item-specific recall to genre-level priors, and the design treats that inversion as a first-class condition. The simulation inherits a frozen, previously calibrated stack --- a single-respondent response architecture from the individual rung and relational machinery (shared-system state, role-conditioned perception, interaction dynamics) from the family rung --- and tunes nothing against organizational outputs; at this rung the program's tunability inverts, with the simulation frozen and the instrument under refinement. The characterization matrix covers comparator-agreement structure, organizational-state discrimination, distortion robustness under low psychological safety, temporal sensitivity, and replication uncertainty, controlled by per-instrument genre-prior floors, a measured sampling-noise floor, a persona-only null, a perception-off null with mandatory divergence decomposition, and a binding biography-channel activity gate. Because OHA--OHRA agreement is partially built in twice --- by construction (a shared domain-correspondence map) and by generation (a shared latent state) --- agreement \emph{levels} are pre-committed as uninformative; only structure, deviation, and degradation license conclusions. Deliverables are a predicted measurement profile computed with the downstream field pilot's own estimators at pilot-realistic unit sizes, and prioritized refinement actions (rewrite, cut, reassign, strengthen, freeze) feeding the OHA v1.0 freeze. \pending{Phase 8}: the executed profile, control verdicts, refinement register, and the uncertainty statement handed to the pilot. The contribution is risk reduction for instrument development under pre-registered interpretation --- explicitly not validation of the OHA, the OHRA, or any simulated measurement.
 \end{abstract}
 
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
 \section{Introduction}
-TODO: Introduce the need to characterize OHA measurement behavior before large-scale empirical validation.
+\label{sec:intro}
+% =====================================================================
 
-\section{OHA and OHRA}
-TODO: Describe the brief screener, comprehensive comparator, domain correspondence, and scoring strategy.
+% Traceability: proposal sec:methodology intro + three-layer logic; SRS §1.2 primary
+% intent, §1.5 ladder; CON-008/CON-009; THREATS_TO_VALIDITY defensible reframe.
+Brief screening instruments earn their value by being short enough for routine use while remaining faithful to a richer underlying assessment. The clinical archetype is the PHQ-9, validated against comprehensive structured interviews \parencite{kroenke2001}. The Organizational Health Assessment (OHA) \parencite{carr2025} is a proposed brief screener for organizational health, and it faces the bootstrap problem that motivates this research program: no validated comprehensive criterion exists for organizational health, no population norms exist, and large-sample empirical validation is most expensive exactly when an instrument is newest. The program's response is to characterize the OHA computationally first --- to administer it, alongside a comprehensive comparator, to LLM-simulated respondents embedded in simulated organizations whose latent state is controlled --- and to extract from that exercise two things no other pre-field method provides: a predicted measurement profile stating what the instrument should look like when it meets real respondents, and a prioritized list of item-level refinements applied before the instrument is frozen for field piloting.
 
-\section{Organization-as-CAS Simulation}
-TODO: Present the organizational state model, respondent model, and simulated administration workflow.
+Simulated-respondent evidence is only as credible as the simulation's demonstrated ability to reproduce measurement relationships where ground truth is known. The program therefore climbs a \emph{calibration ladder}. Rung~1 calibrates a single-respondent response architecture against published individual clinical-screening benchmarks. Rung~2 calibrates the multi-agent relational extension --- multiple informants reporting on one shared system --- against published family-measurement signatures. This paper is Rung~3, and at this rung the act changes: there is nothing left to calibrate against. The OHA and its comparator are novel instruments with no published psychometrics, and organizational health has no observable ground truth outside the simulation. The ladder's vocabulary marks the change precisely --- the lower rungs \emph{calibrate} against known answers; this rung \emph{characterizes} a no-ground-truth target. What characterization can earn is a predicted measurement profile and refinement priorities under explicit uncertainty. What it cannot earn, under any outcome, is empirical validity.
 
-\section{Analytic Plan}
-TODO: Define comparator agreement, discrimination, robustness, temporal sensitivity, and boundary analyses.
+Two standing program constraints make that boundary enforceable rather than rhetorical. The first caps confidence: no Rung-3 characterization output may be reported at higher confidence than the Rung-1 and Rung-2 calibration evidence it rests on, including any documented calibration shortfalls, which propagate into the characterization's uncertainty rather than being absorbed. The second caps language: characterization outputs are presented as risk-reduction and refinement guidance, never as validity evidence, and every paper-bound output passes an automated language check against the program's claims register. This paper adopts both constraints as its own rules, stated here so no later section has to walk anything back.
 
+The organizational rung also occupies a distinctive epistemic position with respect to training-data contamination, and the design is built around it. At Rung~1 the central confound is that the clinical instrument, its scoring, and its epidemiology are in-corpus: reproduction of published benchmarks may be recall. At Rung~3 that confound is structurally absent --- the OHA and OHRA exist in no corpus --- but it does not follow that the model arrives prior-free. OHA-class items inhabit the employee-engagement and organizational-climate survey genre, which is plausibly represented in training data at scale \lead{corpus-presence evidence for engagement/climate survey genre; Gallup Q12 meta-analytic literature (Harter et al.) as genre anchor}. Contamination therefore \emph{inverts} rather than vanishes: from item-specific answer recall to genre-level response priors. This inversion cuts both ways, and the paper treats both edges honestly. As a threat, genre priors could produce the entire characterization --- agreement structure, distortion patterns, trajectory behavior --- with the relational machinery contributing nothing, which is why genre floors and nulls remain mandatory at a rung where naive intuition says contamination no longer applies. As a resource, genre priors are precisely what makes pre-field instrument screening possible at all under the program's most conservative self-assessment: even if the lower rungs' mechanism claims were to fail entirely, an apparatus that surfaces and structures the model's absorbed priors about how people answer socially risky workplace items still flags likely-distorting OHA items before expensive field work. The design is built so its deliverable survives both readings, with only the attribution and the attached confidence differing.
+
+\paragraph{Contribution.} This paper makes four contributions:
+\begin{enumerate}[nosep]
+    \item The OHRA: a public-domain, reference-class comprehensive comparator for organizational health, with a documented construction procedure --- construct extraction from established frameworks, referent-shifted drafting, an overlap-control pass against the OHA item pool, expert review, and a freeze discipline that fixes the instrument before characterization and reuses it unmodified in the field pilot (Section~\ref{sec:instruments}).
+    \item A characterization design for the no-benchmark rung: a pre-registered characterization matrix with the interpretation of every outcome pattern committed before any number exists, a control suite adapted to the inverted-contamination regime (per-instrument genre floors, persona-only null, perception-off null with mandatory divergence decomposition, binding channel-activity gate), and an explicit statement of what the built-in OHA--OHRA convergence renders uninformative (Sections~\ref{sec:architecture}--\ref{sec:design}).
+    \item A bounded instrument-refinement procedure: item diagnostics mapped to five pre-declared action types (rewrite, cut, reassign, strengthen, freeze) under a bounded iteration protocol, with the tunability inversion stated --- at this rung the simulation is frozen and the instrument is what changes --- and the attendant new threat (overfitting the instrument to the simulation) registered and mitigated (Section~\ref{sec:design:refinement}).
+    \item \pending{Phase 8} The executed characterization: control verdicts, the characterization profile, the refinement-action register, and a predicted measurement profile computed with the field pilot's own estimators at pilot-realistic unit sizes, handed to the pilot as falsifiable predictions (Section~\ref{sec:results}).
+\end{enumerate}
+
+\paragraph{Claims boundary.} This paper does \emph{not} validate the OHA, the OHRA, or any simulated instrument, and does not claim that simulated organizations are organizations. OHA--OHRA agreement within the simulation is model-based convergence under shared generative assumptions --- both instruments are answered from the same latent state by the same response engine --- and is never reported as criterion validation; the same statistic acquires bounded empirical meaning only in the downstream field pilot, where the same frozen instrument pair is administered to real teams. Characterization confidence is capped by the banked Rung-1/Rung-2 calibration evidence, with documented shortfalls propagated. Transfer claims --- that calibrated response behavior at lower rungs licenses trust at this one --- are currently capped at the register's \emph{speculation} level pending the program's designated transfer experiment, and nothing in this paper's design requires more than the genre-prior floor reading to justify its deliverable. If the control suite shows the characterization profile is reproducible without the relational machinery --- by genre priors or a single persona-conditioned call --- that finding takes precedence over any richer narrative and is reported as the headline result, with the refinement deliverable re-attributed accordingly rather than withdrawn.
+
+% =====================================================================
+\section{Background and Related Work}
+\label{sec:background}
+% =====================================================================
+
+\subsection{The calibration ladder and the two frozen inheritances}
+\label{sec:ladder}
+
+% Traceability: SRS §1.5/§1.6 ladder + planned papers; CON-008; DD-DYN-001/SR-DYN-005;
+% FORWARD_PLAN Phases 4-7 outputs; T3 wind-tunnel disanalogy (THREATS register).
+The ladder's logic is wind-tunnel reasoning with an honestly stated disanalogy, and at this rung the disanalogy reaches its maximum. A wind tunnel earns trust on airfoils with known coefficients before testing novel geometry, and its physics do not change between the two. An LLM's ``physics'' do change: on a heavily documented clinical instrument the corpus contains the instrument, its scoring, and its epidemiology; on a novel organizational instrument it contains, at most, genre. The lower rungs were designed to separate mechanism from recall where ground truth existed; this rung is where the separation is spent. The ladder is therefore not a transfer proof. It is a staged risk-reduction design in which each rung tests the architectural capabilities the next rung depends on, under the strongest available controls, and passes forward a quantified uncertainty statement rather than a blanket license. The program's designated transfer experiment --- an obscure-but-real instrument with genuine human psychometrics but weak corpus representation, tested between the family and organizational rungs --- is the only planned evidence that bears directly on transfer; until its outcome is recorded, the register caps all Rung-3 transfer language at \emph{speculation}, and this paper writes its Discussion inside that cap (Section~\ref{sec:discussion}).
+
+Rung~3 inherits two frozen stacks, and may tune neither. From Rung~1: the selected single-respondent response architecture \pending{Phase 4 bake-off selection}, its calibrated process weights and sampling temperature \pending{Phase 5 freeze}, and the floor-measurement, pre-registration, and artifact-verifiability disciplines themselves. From Rung~2: the relational machinery --- shared-system ground-truth state handling, role-conditioned perception, and interaction dynamics --- calibrated against family-measurement signatures and frozen before any organizational run \pending{Phase 7 freeze + Rung-2 register verdicts}, together with the bounded uncertainty statement that rung hands forward, including any documented calibration shortfalls. The freeze is the ladder's core discipline: the organizational divergence and interaction behavior this paper analyzes is \emph{inherited from family calibration, not tuned to produce a desired OHA result}. Where this paper introduces components that have no lower-rung analog and therefore arrive uncalibrated --- organizational role-perception rules above all --- it says so explicitly and handles them by pre-registration and decomposition rather than by silent inclusion (Section~\ref{sec:architecture:perception}).
+
+\subsection{Organizational health and its measurement gap}
+\label{sec:orghealth}
+
+% Traceability: proposal background.tex (org health, SE Pathology, OHI/DOCS,
+% measurement gap); carr2025 framework table in methodology.tex.
+Organizational health denotes an organization's emergent capacity to align on goals, execute effectively, adapt to change, and sustain a supportive work environment --- a construct with roots in early organizational-development work \parencite{miles1965} and a contemporary formulation in the organizational-health literature \parencite{camp2024}, distinct from narrower constructs such as culture, climate, engagement, or process maturity. Organizations are complex adaptive systems: interdependent agents whose local interactions produce emergent system-level outcomes \parencite{holland1995, schneider2006, kozlowski2013}, which is why isolated metrics --- financial KPIs, engagement scores, maturity ratings --- capture facets rather than systemic health.
+
+Two comprehensive instruments anchor current practice. McKinsey's Organizational Health Index (OHI) assesses nine health outcomes through a proprietary survey-and-benchmark system \parencite{camp2024}; the Denison Organizational Culture Survey measures four culture traits linked to effectiveness \parencite{denison1990, denison1995}. Both are rich, neither is brief, and the OHI is proprietary. At the other end sit routine measures --- pulse surveys and systems-engineering effectiveness metrics --- that are light enough for recurring use but narrow in what they sample \parencite{brown2022, elm2012}. No brief, repeatable, validated screening instrument currently exists for organizational health. The OHA targets that gap: six domains grounded in the Systems Engineering Pathology taxonomy \parencite{davidz2018} --- knowledge and understanding, process maturity, resource allocation, leadership and decision-making, culture and collaboration, implementation and execution --- each measured by three to four positively framed Likert items (approximately twenty items total), worded for systems-engineering work, administered across frontline, supervisor, and executive assessors, and designed for repeated use so trajectories carry diagnostic information.
+
+A phrasing matters here and recurs throughout: the claim is \emph{not} that no published evidence exists anywhere near this construct. The Denison instrument has a published validation literature, the OHI has published descriptions, and the engagement-survey tradition has published meta-analytic results \lead{Q12/engagement meta-analyses (Harter et al.)}. The precise claim is that no published benchmarks exist \emph{for the OHA/OHRA instrument pair} --- both are novel --- and that no public unit-level criterion dataset exists for organizational health against which a simulation could be calibrated the way the lower rungs calibrate against clinical and family benchmarks. That is what makes this rung characterization rather than calibration, and it is also why the adjacent published literatures re-enter the design only in one place: as the in-corpus genre whose priors the contamination controls must measure (Section~\ref{sec:design:controls}).
+
+\subsection{LLM-simulated respondents at the organizational level}
+\label{sec:llmrespondents}
+
+% Traceability: proposal background.tex LLM section; THREATS register T1/T3 +
+% defensible reframe; SRS §5 note on why memorization is not disqualifying.
+LLM-as-respondent research has established that persona-conditioned models can reproduce subgroup response distributions on attitude surveys \parencite{argyle2023}, that LLM agents with persistent state produce coherent emergent social behavior \parencite{park2023}, and that simulated respondents can predict aggregate treatment effects across archives of survey experiments \parencite{hewitt2024}. The same literature documents the failure modes this design treats as first-class threats: homogenized, stereotyped response distributions that underrepresent extremes \parencite{bisbee2024} and sensitivity to measurement-irrelevant prompt perturbations \parencite{tjuatja2024}. Agent-based modeling supplies the system substrate: agents interacting under specified rules generate emergent macro-level behavior \parencite{bonabeau2002}, with an established line of organizational applications connecting individual behavior to emergent team phenomena \parencite{kozlowski2013}.
+
+For organizational-persona responses specifically, no ground truth exists --- there are no population norms for how frontline engineers versus executives answer organizational-health items, and no validated mapping from organizational conditions to response distributions. The lower rungs of the ladder were built to address exactly this: they establish, where benchmarks exist, how far the response architecture can be trusted, and they hand this rung that bounded trust as a frozen input. What is genuinely new at this rung is the contamination inversion introduced in Section~\ref{sec:intro}: the target instruments are out-of-corpus while their genre is in-corpus. The design consequence is that the standard contamination-floor logic changes meaning rather than becoming unnecessary. A naive-administration floor at Rung~1 measures recall of documented psychometrics; the same probe at Rung~3 measures the \emph{genre-prior response structure} --- what distributions, role differences, and distortion patterns a bare model produces for OHA-class items with no persona, no biography, and no relational machinery. That floor is the denominator under every characterization claim in this paper (Section~\ref{sec:design:controls}), and under the program's most conservative reading it is also the floor on which the deliverable still stands: structured genre priors are sufficient to pre-screen items for likely distortion, which is the risk-reduction purpose, even though they license no mechanism claim.
+
+% =====================================================================
+\section{The OHA and the OHRA}
+\label{sec:instruments}
+% =====================================================================
+
+\subsection{The OHA: structure and provenance}
+\label{sec:instruments:oha}
+
+% Traceability: carr2025; proposal methodology OHA framework table; work-to-date
+% informal feedback (proposal RQ3.3); D-1 import-with-provenance precedent.
+The OHA framework is published \parencite{carr2025}; the working item pool operationalizes its six domains with three to four positively framed Likert items each, approximately twenty in total, with wording tuned to systems-engineering contexts (generalizability beyond SE is explicitly untested). The proposal documents informal feedback from approximately thirty respondents on completion time, item clarity, and face validity; that feedback is directional input to item wording, not psychometric evidence, and is treated as such. For this rung the item pool is imported into the simulation system as a versioned instrument definition with explicit provenance --- which pool version, from which source document, with what edits --- following the program's established import-with-provenance pattern for instrument content \pending{G1: versioned OHA item-set import}. Versioning matters doubly here because this paper's refinement deliverable will change the pool: every characterization result must name the OHA version it was computed on, and the version lineage from the imported pool to the frozen v1.0 is itself a reported artifact (Section~\ref{sec:design:refinement}).
+
+\subsection{The OHRA: a public-domain reference-class comparator}
+\label{sec:instruments:ohra}
+
+% Traceability: proposal methodology OHRA construction procedure (4 steps),
+% freeze point, interpretive status; SDD-INS licensing note reconciliation.
+The Organizational Health Reference Assessment (OHRA) plays the role the comprehensive clinical assessment plays in brief-screener development: the longer, broader instrument against which the brief screener's agreement is examined. Its epistemic status is stated precisely because it is easy to overstate: the OHRA is a \emph{reference-class comparator} assembled from publicly available descriptions of established organizational-health frameworks --- principally the OHI \parencite{camp2024} and the Denison model \parencite{denison1990, denison1995} --- not a criterion truth, not a gold standard, not an OHI equivalent, and not an independently validated instrument. Its items derive from frameworks with extensive empirical validation histories, so OHA--OHRA convergence is interpreted as bounded evidence of alignment with established organizational-health science; the OHRA as a specific assembled instrument is itself novel and untested.
+
+Construction follows four committed steps. (1)~Extract publicly described constructs and exemplar phrasings from the source frameworks and map each construct to one of the six OHA domains. (2)~Draft candidate items in neutral, referent-shifted wording --- items reference the organizational unit, not the individual respondent's attitude \parencite{chan1998} --- written specifically for the OHRA; drafts that closely paraphrase proprietary wording are rejected. (3)~Run an \emph{overlap-control pass} against the OHA item pool: any OHRA draft whose surface form is too close to an OHA item is rewritten to emphasize a different facet of the same construct, so that empirical convergence reflects shared construct coverage rather than item duplication. (4)~Submit the pool to expert review by the advisor and committee for domain coverage, clarity, and SE relevance, and revise before freeze. The planned shape is fifteen to seventeen items per domain, approximately one hundred items total, on the same response format and Likert scale as the OHA \pending{G1: OHRA v1.0 construction and expert review}. One design-document discrepancy is recorded for resolution rather than papered over: the simulation system's instrument-design note conservatively lists ``parts of OHRA'' as potentially copyrighted, while the construction procedure above produces a fully project-authored instrument; the reconciliation (the \emph{sources} are proprietary, the referent-shifted OHRA items are not, with the hash-only storage path as the safety valve for any exemplar-derived phrasing that survives review) is tracked as part of gap G1.
+
+\subsection{The domain-correspondence map and built-in convergence}
+\label{sec:instruments:correspondence}
+
+% Traceability: proposal RQ1.3 (map developed during OHRA construction); review
+% finding: convergence built in twice; SRS three-targets note.
+The OHRA maps to the same six domains as the OHA, and the OHA-domain-to-OHRA-domain correspondence map is a construction deliverable of this rung. That map is what makes domain-level agreement analysis possible, and it is also the first of two senses in which OHA--OHRA convergence is partially built in. \emph{Construction-level:} OHRA items are drafted per-domain against the OHA's own domain definitions, so the two instruments are designed to sample the same constructs; the overlap-control pass prevents item duplication but deliberately preserves construct correspondence --- that is what a comparator is for. \emph{Generation-level:} within the simulation, both instruments are answered from the same latent organizational state by the same frozen response engine, so their agreement reflects shared generative assumptions, not independent measurement. The analysis consequence is committed here, before any number exists: \textbf{agreement levels are design-conditioned and uninformative; agreement structure is the characterization}. The convergent correlation between matching domains is expected to be substantial because it was built to be; what carries information is where the structure deviates from its design --- domains that agree less than their construction predicts, discriminant orderings (matching domains versus non-matching domains) that fail, agreement that degrades differentially under distortion conditions or along trajectories. The pre-registered interpretation table (Section~\ref{sec:design:controls}, Table~\ref{tab:interpretation}) and the refinement triggers (Section~\ref{sec:design:refinement}) are written exclusively in terms of structure, deviation, and degradation. The proposal's planned domain-level convergent target (correlations of at least $0.40$ between matching domains) enters the pre-registration as a \emph{floor for usability of the comparator pairing}, not as a success criterion for the OHA \pending{PR-9b commit}.
+
+\subsection{Two freezes, in order}
+\label{sec:instruments:freezes}
+
+% Traceability: proposal OHRA freeze point + Phase-3 reuse; sec:oha-refinement
+% (refinement before OHA v1.0 freeze); review finding 8 (two freezes).
+This rung involves two instrument freezes that must not be conflated. The \textbf{OHRA freezes first}, as v1.0, after expert review and \emph{before characterization analyses begin}; it is the fixed reference against which the OHA is examined, and the same frozen OHRA is reused without modification in the downstream field pilot so that the simulation-side and pilot-side bridge metric is computed on the identical instrument pair. Any post-freeze OHRA revision is documented as v1.1 and excluded from pilot comparisons. The \textbf{OHA freezes last}, as v1.0, \emph{after} the characterization-driven refinement cycle completes and the advisor and committee review the change log (Section~\ref{sec:design:refinement}); the frozen OHA v1.0 is what the pilot administers, and post-freeze findings produce documented v1.1 candidates rather than changes. Between those freezes lies the only tunable object at this rung: the OHA item pool itself.
+
+\subsection{The genre comparator}
+\label{sec:instruments:genre}
+
+% Traceability: SR-INS-002 (Q12-style licensing-safe comparator); OQ-INS-3 wording
+% provenance; review finding 10 (role unspecified); gap G8.
+The simulation system additionally supports a licensing-safe engagement-genre comparator: a small, project-authored item set written in the style of widely deployed engagement instruments (the Gallup Q12 is the genre's most prominent exemplar \lead{Q12 description and meta-analytic literature (Harter et al.)}) without reproducing any proprietary item, with wording provenance checked before use. Its designed analytic role in this paper is as a \emph{genre anchor} for the contamination controls: an instrument whose genre is maximally represented in training corpora, administered under the same naive-floor protocol as the OHA and OHRA, so that the genre-prior floor (Section~\ref{sec:design:controls}) can be read comparatively --- how much structure does the bare model produce for a maximally in-genre instrument versus the novel instruments? A secondary discriminant role (OHA domain scores should relate more strongly to matching OHRA domains than to a generic engagement score) is plausible but not yet committed. The comparator's final role, or its removal, is a pre-registration decision \pending{G8: genre-comparator role decision + wording provenance (OQ-INS-3)}; it appears in no characterization statistic unless PR-9b names it.
+
+% =====================================================================
+\section{Organization-as-CAS Simulation Architecture}
+\label{sec:architecture}
+% =====================================================================
+
+\subsection{The frozen stack and the tunability inversion}
+\label{sec:architecture:stack}
+
+% Traceability: SDD-DYN DD-DYN-001/002; SR-DYN-005/006/007; SR-EXP-006;
+% 04 §3.1 barrier discipline; review finding 8 (inversion).
+The architecture is the Rung-2 architecture with organizational content, and that sentence is the discipline: nothing structural is new, nothing inherited is tunable. Ground-truth state, perception rules, and interaction dynamics live upstream of an information barrier; the only artifact that crosses to the response engine is a validated natural-language biography; the response engine is the frozen Rung-1 stack (selected architecture, calibrated process weights, calibrated temperature); and dynamics variables never appear in any response prompt. Figure~\ref{fig:architecture} shows the layers.
+
+What changes at this rung is \emph{which side of the apparatus is under study}. At Rungs~1 and~2 the instruments were fixed, validated objects and the simulation was tuned until it reproduced their known behavior. At Rung~3 the simulation is frozen and the \emph{instrument} is the object under development: characterization diagnostics drive bounded revisions to the OHA item pool, not to any simulation parameter. This inversion is why the freeze discipline carries the weight it does --- a simulation retuned against organizational outputs could manufacture any desired instrument profile --- and it introduces a threat with no lower-rung analog, the overfitting of the instrument to the simulator, which Section~\ref{sec:design:refinement} bounds and Section~\ref{sec:threats} registers.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.85cm, inner sep=4pt},
+    wide/.style={box, minimum width=11.6cm},
+    half/.style={box, minimum width=5.5cm},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick},
+    node distance=0.55cm
+]
+\node[wide, fill=green!8] (gt) {Organizational ground-truth state (unit state vector + per-member states + role relations)};
+\node[half, fill=blue!6, below=of gt.south west, anchor=north west] (dyn) {Interaction dynamics\\\scriptsize frozen Rung-2 machinery;\\\scriptsize configured org scenarios (events, trajectories)};
+\node[half, fill=orange!8, below=of gt.south east, anchor=north east] (per) {Role-conditioned perception\\\scriptsize org role$\to$perception rules:\\\scriptsize pre-registered, uncalibrated (PR-9a)};
+\node[wide, fill=orange!15, below=1.7cm of gt] (bio) {Biography generation + validator chain (per member, per timepoint)\\ \scriptsize prohibited-label / instruction / organizational-frequency-texture checks};
+\node[below=0.28cm of bio, font=\scriptsize\itshape] (barrier) {--- --- --- information barrier: only validated biography text crosses --- --- ---};
+\node[wide, fill=purple!8, below=0.25cm of barrier] (engine) {Frozen Rung-1 response engine (selected architecture; calibrated weights, temperature)};
+\node[wide, fill=gray!12, below=of engine] (inst) {Instrument administration (OHA, OHRA, genre comparator) $\to$ member-level item responses};
+\node[wide, fill=gray!6, below=of inst] (ana) {Characterization analysis: profile, item diagnostics, refinement planner, confidence bounding};
+\draw[arrow] (gt.south -| dyn) -- (dyn.north);
+\draw[arrow] (gt.south -| per) -- (per.north);
+\draw[arrow] (dyn.east) -- (per.west);
+\draw[arrow] (per.south) -- (bio.north -| per);
+\draw[arrow] (dyn.south) -- (bio.north -| dyn);
+\draw[arrow] (bio) -- (engine);
+\draw[arrow] (engine) -- (inst);
+\draw[arrow] (inst) -- (ana);
+\end{tikzpicture}
+\caption{Rung-3 architecture. The structure is identical to the family rung: dynamics and perception operate upstream of biography generation, and the frozen Rung-1 engine receives only validated biography text and instrument items. Everything inherited is frozen (engine; dynamics and perception \emph{machinery}); what is configured at this rung is organizational content (state vector, scenarios, role rules); what is under refinement is the OHA item pool. Controls (Section~\ref{sec:design:controls}) selectively disable layers or bypass the upper stack to measure what each contributes.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Organizational ground-truth state, archetypes, and classes}
+\label{sec:architecture:groundtruth}
+
+% Traceability: SR-RCC-002/013 analogs; FORWARD_PLAN Phase 8 step 2; D-7
+% ordinal-only precedent (Revision 1 item 8); review finding on non-isomorphism.
+A simulated organizational unit is a target system with three state tiers, all configured and recorded in run provenance: a \textbf{shared unit state} --- a small vector of unit-level latent variables; a working proposal pending the spec commitment is strategic alignment, workload/pressure load, resource adequacy, process capability, leadership stability, communication quality, psychological-safety climate, and adaptation capacity \pending{G4: org state vector spec} --- plus \textbf{per-member states} (individual strain, engagement, tenure/role frame) and \textbf{role-relation states} (supervisor--report relationship quality, cross-role trust) supplying perspective asymmetry beyond role itself.
+
+One design rule for the state vector is committed now because violating it would quietly rig the headline analysis: \textbf{the state vector must not be the six OHA domains restated}. If latent variables were defined one-to-one as the instrument's domains, comparative fidelity (which instrument better recovers the state) would reduce to checking which instrument's domain structure the state was named after --- a tautology in the same family as the part--whole non-target the family rung excluded. The working set above deliberately cross-cuts the OHA domains (e.g., psychological-safety climate bears on both the culture and leadership domains; workload load bears on resources and implementation), and the committed state-to-construct mapping is a PR-9a artifact reviewed for exactly this failure mode.
+
+Organizational \emph{classes} for characterization (working set: healthy, strained, declining, crisis) are defined as regions of the shared-state vector. The program's standing decision for unanchored class boundaries applies in force here: with no licensed, literature-anchored cutoffs available --- there are none for organizational health --- class expectations are pre-registered as \emph{ordinal only} (orderings and discrimination, never absolute score bands), and any absolute band that proves operationally necessary is labeled design-derived and committed before any cell is inspected. Cohort archetypes (role personas crossed with member-state profiles) and boundary-enriched sampling near class edges follow the established cohort machinery \pending{G4: archetype definitions}.
+
+\subsection{Role topology and organizational perception rules}
+\label{sec:architecture:perception}
+
+% Traceability: OQ-DYN-3 (3-role default); SR-RCC-011; SR-ANA-010; SR-VAL-007;
+% review finding 3 (no Rung-2 analog for org rules); gap G5.
+Units use the program's default three-role hierarchy --- frontline, supervisor, executive --- as the interaction topology, matching the OHA's multi-assessor design; topology realism beyond that (span of control, matrix reporting) is deliberately deferred. Each member's biography is generated from a \emph{perceived} unit state derived from the true state by role-conditioned perception rules, exactly as at the family rung.
+
+Here the paper states plainly a problem the freeze discipline does not solve on its own. The perception \emph{machinery} is Rung-2-calibrated and frozen, but the \emph{organizational rule content} --- how an executive's view of unit health systematically differs from a frontline engineer's --- has no family-rung analog and therefore arrives uncalibrated; family roles are not organizational roles, and nothing in the FAD/SCORE-15 calibration constrains a supervisor--report perception gap. These rules are new parameters introduced at the rung with no benchmark, in a layer whose output (cross-role divergence) the proposal treats as diagnostic evidence. Without additional discipline, the apparatus would manufacture the divergence it reports. Three commitments bound it. First, the org role$\to$perception rule forms are \textbf{pre-registered before any characterization run} (PR-9a, Appendix~\ref{app:prereg}), each rule labeled either \emph{literature-sourced} --- candidate sources are the self--other agreement and leader--subordinate perception-gap literatures \lead{self--other rating agreement reviews (e.g., Fleenor et al.); leader--member perceptual distance studies; 360-degree-feedback discrepancy literature} --- or, where verification fails, \emph{design-posited}, with the label carried into every output that depends on the rule. Second, the perception-off null and the role-sensitivity sweep run at this rung in every characterization cell, not merely at the family rung: cross-role divergence is reported \emph{only} decomposed into perception-attributable and response-distortion-attributable components, with the rule-injected share quantified. Third, the rules are frozen at PR-9a commit and are not adjustable against characterization outcomes --- there is no calibration target that could justify adjustment, which is precisely why adjustment is prohibited.
+
+\subsection{Dynamics: frozen machinery, configured scenarios}
+\label{sec:architecture:dynamics}
+
+% Traceability: SR-DYN-001..004; DD-DYN-001 freeze; proposal RQ2.3 trajectories +
+% ABM dynamics; review finding 7 (frozen-vs-configurable boundary); gap G4.
+The dynamics layer makes the unit a system rather than a roster: influence propagation over the role topology, time-varying pressure, discrete events, and timepoint trajectories, all seed-derived and replicable. The frozen/configurable boundary --- unstated in the program plan until now --- is committed as follows. \textbf{Frozen (Rung-2 inheritance):} the dynamics machinery parameters --- influence-propagation strengths and decay, pressure-transmission coefficients, the perception-update mechanics --- as calibrated against family trajectory and divergence signatures and hashed at the Rung-2 freeze. \textbf{Configured (Rung-3 experimental inputs):} organizational scenario content --- the event vocabulary (leadership change, reorganization, resource reduction, major incident), event magnitudes expressed as perturbations to the shared-state vector, trajectory families (improving, declining, crisis-and-recovery, stable-under-pressure), and timepoint schedules. Scenario configurations are experimental conditions, declared in PR-9a like any condition matrix; they are not tuning, because no characterization outcome feeds back into them.
+
+Event-magnitude mappings deserve their own honesty clause: how large a state perturbation a ``leadership change'' inflicts is not calibratable --- no organizational benchmark exists --- so magnitudes are design-posited, labeled as such, and \emph{swept}: the boundary analysis (Section~\ref{sec:design:matrix}) includes sensitivity of temporal-sensitivity conclusions to event-magnitude assumptions, so that ``the OHA detects a leadership shock within $k$ administrations'' is reported as conditional on the posited shock size, with the dependence quantified rather than hidden.
+
+\subsection{Biography mediation and organizational texture}
+\label{sec:architecture:biography}
+
+% Traceability: SR-RCC-003/004/014; DD-RCC-009 frequency-texture lesson (P6);
+% 04 §3.5 relational analog; validator chain.
+Each member, at each timepoint, receives a generated biography: a natural-language account of working life in this unit from their position, produced from their perceived state, validated before use. The validator chain carries forward the lower rungs' two empirical lessons. Biographies must not \emph{leak} the measurement: instrument names, item paraphrases, response-anchor phrasings, numeric scores, and construct labels are prohibited and scanned for, and biographies must not instruct response style (``you tend to put a positive face on things''), which the program's probe series showed inflates apparent effects. And biographies must not be \emph{lossy} on the information the instruments are scaled on: the individual rung found that generated biographies silently dropped the frequency information that response anchors require, and the repaired requirement --- frequency texture present, checked for presence, never for back-calculability --- extends here to organizational texture: how often deadlines slip, how reliably decisions stick once made, how frequently rework arrives, how meetings resolve or don't, in natural narrative form. An encoding-fidelity check (biography-mediated versus explicit-state responses under the fixed direct architecture) quantifies remaining channel loss before any characterization read, mirroring the lower rungs' channel-bandwidth measurements, and the organizational texture checklist itself is a PR-9a artifact \pending{G4: org texture validator extension}.
+
+\subsection{Assessment context and psychological safety}
+\label{sec:architecture:context}
+
+% Traceability: SR-RCC-012 (assessment context conditions social/protective
+% processes); SR-ANA-009 distortion robustness; review finding 11; gap G6.
+The OHA's hardest field condition is the one the simulation must operationalize most carefully: respondents who do not feel safe answering honestly. The simulation represents assessment context --- who administers, anonymity, stakes, what the answer will be used for --- as a first-class input conditioning the social and protective response processes, which is the frozen engine's designed pathway for distortion. Psychological safety enters twice, and the two entries are kept distinct. As a \emph{state variable}: the unit's psychological-safety climate is part of the shared ground-truth vector, reaching the engine only through biography texture like every other latent variable. As a \emph{context factor}: administration conditions (e.g., anonymous external survey versus identified leadership-sponsored survey) are varied as experimental factor levels, since the same unit under different administration conditions is exactly the robustness contrast the characterization needs. Which OHA items are predicted to distort under low safety --- the organizational analog of the clinical rung's pre-registered item-level distortion structure --- is itself a PR-9b hypothesis, drafted from the psychological-safety and socially-desirable-responding literatures \parencite{edmondson1999, frazier2017, paulhus1984, viswesvaran1999} with claim-fit verification tracked in the gap register \pending{G6: psychological-safety operationalization + predicted-threatening-item hypotheses}.
+
+% =====================================================================
+\section{Characterization Design}
+\label{sec:design}
+% =====================================================================
+
+\subsection{Pre-registration protocol}
+\label{sec:design:prereg}
+
+% Traceability: FORWARD_PLAN §2 infrastructure; PreregistrationGuard; review
+% finding 2 (Phase 8 has no PR); gap G3.
+All confirmatory elements are committed to the program repository as markdown pre-registrations before the corresponding results are inspected, hash-anchored and enforced at run time by the experiment infrastructure --- the program's standing mechanism. The program plan currently assigns no pre-registration to the organizational rung; this paper treats that as an omission to repair rather than a license, because anti-HARKing exposure peaks exactly here: no ground-truth gate, a rich exploratory surface (item $\times$ domain $\times$ scenario $\times$ context $\times$ timepoint), and a deliverable --- refinement actions --- that invites post-hoc narrative. Two registrations govern the rung (skeletons in Appendix~\ref{app:prereg}). \textbf{PR-9a} --- the organizational system specification: state vector and class map (ordinal-only bands), role$\to$perception rule forms with sourcing labels, the frozen-versus-configured boundary, scenario/event vocabulary with posited magnitudes, context factor levels, and the texture-validator extension. \textbf{PR-9b} --- the characterization matrix and its interpretation: statistics per output family with comparison-target labels, thresholds and margins (noise-floor multiples where applicable), control definitions and decision thresholds, the pilot-commensurability specification, the refinement decision rules and iteration bound, power and budget from measured variance inputs, and pre-written verdict templates for every row of Table~\ref{tab:interpretation}. Where partial knowledge exists at commit time (Rung-1/2 results, measured floors), the registrations disclose it and derive thresholds only from permitted inputs.
+
+\subsection{The characterization matrix and pilot commensurability}
+\label{sec:design:matrix}
+
+% Traceability: SR-ANA-009 output families; proposal RQ2.2-2.4 analysis plan;
+% review finding 4 (pilot commensurability); proposal Phase-3 protocol (units,
+% roles, suppression, r_wg); James et al. 1984 / LeBreton & Senter 2008.
+The matrix instantiates the five characterization output families the system requirements fix for this rung:
+
+\begin{enumerate}[nosep]
+    \item \textbf{Comparator-agreement structure.} Domain-level OHA--OHRA convergent and discriminant patterns, reported as model-based convergence under shared generative assumptions (never as criterion validation), with the built-in-convergence consequence of Section~\ref{sec:instruments:correspondence} in force: levels are design-conditioned; deviations from designed correspondence, discriminant-ordering failures, and condition-dependent degradation are the findings.
+    \item \textbf{State discrimination.} Between-class discrimination per domain (ordinal targets per the class-map rule), effect sizes across the healthy--strained--declining--crisis gradient, and identification of domains that fail to separate adjacent classes.
+    \item \textbf{Distortion robustness.} Degradation of both instruments under low-psychological-safety states and identified-administration contexts, item-level distortion topography against the pre-registered predicted-threatening-item hypotheses, and the comparative question the proposal poses: which instrument degrades more gracefully.
+    \item \textbf{Temporal sensitivity.} Change detection along configured trajectories, detection latency in administrations for each event type (conditional on posited magnitudes, with the sensitivity sweep of Section~\ref{sec:architecture:dynamics}), false-change rate under the stable trajectory, and monitoring-cadence implications.
+    \item \textbf{Replication uncertainty.} Seed-to-seed stability of every reported statistic, uncertainty decomposition (instrument signal versus methodological artifact), and the bridge-metric stability analysis the boundary question requires.
+\end{enumerate}
+
+A commitment with no precedent at the lower rungs governs how the headline deliverable is computed. The predicted measurement profile exists to be tested by the downstream field pilot, and the pilot's statistical world is small and constrained: three to five intact units of five to ten respondents, role-level cells reported only at three or more respondents, unit-level summaries only with three or more assessors spanning two or more roles, role-stratified means with suppression rules, within-unit agreement indices of the $r_{wg(j)}$ family reported alongside every unit-level score \parencite{james1984, lebreton2008}, and directional --- not significance-based --- comparison rules. A profile computed over large simulated cohorts with population estimators would be incommensurable with everything the pilot can produce, and the program's primary bridge metric would fail by construction, quietly. Therefore: \textbf{the predicted measurement profile is computed at pilot-realistic unit configurations, with the pilot's own estimators, suppression rules, and aggregation hierarchy, and its uncertainty intervals include small-sample variability at pilot $N$, not only seed variance}. Large-cohort versions of the same statistics are additionally reported for precision and for internal diagnostics, clearly separated; the bridge table (Section~\ref{sec:results:profile}) carries only the pilot-commensurable forms, each row stating the prediction, the pilot estimator it binds to, and the pre-registered directional comparison rule.
+
+\subsection{Controls: floors, nulls, and the activity gate under inverted contamination}
+\label{sec:design:controls}
+
+% Traceability: SR-VAL-001/002/007/009/010/011 analogs; SR-EXP-007 noise floor;
+% FORWARD_PLAN Revision 1 items 1 and 4; review finding 1 (Phase 8 has no
+% control suite); gap G2; THREATS defensible reframe.
+The control suite answers the question a skeptical reviewer asks first at this rung: \emph{could this characterization have been produced with no organizational machinery at all --- by genre priors, or by a single persona-conditioned call?} The controls are structurally the family-rung suite; their \emph{meaning} shifts under inverted contamination, and two are reinterpreted accordingly. All run on the same backend and, where applicable, the same cohorts as the characterization cells; all are pre-registered in PR-9b with decision thresholds; the program plan amendment adding them to the organizational phase is tracked as gap G2.
+
+\begin{description}[nosep]
+    \item[C0 --- Noise floor.] Fixed-input repeated administration at the production serving configuration, per instrument. The program established that this floor is a property of backend $\times$ serving concurrency and must be re-measured under each rung's run conditions; every margin below is expressed over the floor measured at Rung-3 concurrency.
+    \item[C1 --- Genre-prior floors (naive administration).] Direct, no-persona, no-biography administration of the OHA, the OHRA, and the genre comparator, per architecture. At the clinical rung this probe measured recall of documented psychometrics; here --- with no documented psychometrics to recall --- it measures the \emph{genre-prior response structure}: the distributions, role-prompt differences, and item-type patterns a bare model produces for organizational-health-genre items. The program has already observed that naive response policies differ by instrument even within a shared format, so genre floors are measured per instrument, never assumed transferable. C1 is the attribution denominator: any characterization structure not exceeding it is reported as genre, not as machinery.
+    \item[C2 --- Persona-only null.] One call per member: role persona, biography, instrument --- no shared-system state, no perception layer, no dynamics; members generated independently from a common unit description. The decisive null for the relational claim, re-run at this rung because Rung-2's verdict concerned family content and does not automatically transfer.
+    \item[C3 --- Perception-off null.] Full system with all members perceiving the true unit state identically; required input to the divergence decomposition; run in every characterization cell (Section~\ref{sec:architecture:perception}).
+    \item[C4 --- Role-sensitivity sweep.] Systematic variation of role assignments against fixed unit state, quantifying how much divergence the pre-registered org rules inject by themselves.
+    \item[C5 --- Dynamics-off ablation.] Trajectories replaced by independent per-timepoint draws, isolating whether temporal signatures come from the modeled trajectory or from regeneration.
+    \item[G --- Channel activity gate (binding).] Before any characterization read: organizational classes must separate beyond the C0 floor through the biography channel under a fixed architecture, with the organizational encoding-fidelity check passed. A failed gate halts the rung as an engineering finding --- not reportable as a characterization result, not worked around.
+\end{description}
+
+Unlike the calibration rungs, C1 and C2 are not pass/fail gates here: the program's standing position is that even genre-level priors are useful for flagging likely-distorting items, so the risk-reduction deliverable survives floor-level outcomes. What C1/C2 govern is \emph{attribution and confidence} --- which reading of the deliverable the evidence licenses, per the pre-committed interpretation in Table~\ref{tab:interpretation}. Gate G is the exception: a dead channel means the characterization is noise, and nothing is deliverable.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pre-committed interpretation of control and inheritance outcomes (verdict templates pre-written in PR-9b). ``Dominates'' means beyond the pre-registered margin over the relevant floor. No outcome pattern below withdraws the refinement deliverable except a failed activity gate; what outcomes change is attribution and confidence.}
+\label{tab:interpretation}
+\begin{tabular}{p{5.6cm}p{7.2cm}}
+\toprule
+Outcome pattern & Licensed conclusion \\
+\midrule
+Profile structure dominates C1 and C2; gate G passed; decomposition bounds rule-injected divergence & Characterization attributed to the full apparatus; profile and refinement actions issued at the CON-008-capped confidence; bridge predictions issued \\
+\midrule
+C2 (persona-only) reproduces the profile structure & Relational machinery contributes nothing measurable at this rung; profile re-attributed to persona-plus-genre priors; refinement actions retained under the risk-reduction reading; multi-agent attribution dropped from all claims \\
+\midrule
+C1 (genre floors) already produces the profile structure & Characterization is genre-prior surfacing (the program's defensible reframe); deliverable narrows to distortion-prone-item flagging; confidence floor; no machinery claim of any kind \\
+\midrule
+Gate G fails after the encoding fix & Rung halted; engineering finding; program-level decision point --- no characterization claim, no refinement actions from simulation evidence \\
+\midrule
+Rung-2 inheritance arrived with documented shortfalls & Affected matrix families carry the propagated uncertainty terms explicitly; refinement actions resting on them demoted to candidate-only pending pilot evidence \\
+\midrule
+A statistic is seed-unstable at the replication criterion & Reported with widened uncertainty and treated as a method limit, not a refinement trigger (per the program's refinement-map rule) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparative fidelity and the length confound}
+\label{sec:design:fidelity}
+
+% Traceability: proposal RQ2.2 comparative fidelity + efficiency ratio; SRS
+% three-targets note (ground truth = internal diagnostic); review finding 9.
+The proposal's comparative-fidelity question --- which instrument more faithfully tracks the configured organizational state --- is answerable only in simulation and is reported under the program's three-targets discipline: comparisons against configured ground truth are \emph{internal diagnostics} (the signal was injected via the biography; calling its recovery validity would be near-circular), informative for instrument engineering, never validity evidence. Within that frame, one mechanical confound is controlled rather than narrated. The OHRA's domains carry fifteen to seventeen items against the OHA's three to four, so OHRA domain scores are more stable by aggregation arithmetic alone, before any content difference matters. Every comparative-fidelity and efficiency-ratio analysis therefore includes a \textbf{length-matched control}: OHA domain scores compared against random OHRA same-domain subsets of matched length (resampled), so that the comparison separates item \emph{content} from item \emph{count}. ``The OHA recovers the state nearly as well as an instrument five times its length'' is the instrument's value proposition and must be demonstrated against the length-matched baseline to mean anything.
+
+\subsection{Refinement procedure: diagnostics to a frozen OHA v1.0}
+\label{sec:design:refinement}
+
+% Traceability: SR-ANA-009 action vocabulary; proposal tab:refinement-map +
+% sec:oha-refinement boundaries; review finding 8; gap G11.
+Item diagnostics translate into refinement actions through the program's five-verb vocabulary --- \emph{rewrite} (item drifts from its domain or distorts under low safety), \emph{cut} (redundant within its domain), \emph{reassign} (loads on a different domain than written for), \emph{strengthen} (domain too thin to discriminate or slow to register events), \emph{freeze} (stable, leave alone) --- following the proposal's published finding-to-action map. Each action requires two justifications, not one: the triggering diagnostic \emph{and} a construct- or wording-level rationale a human reviewer can evaluate independently of the simulation. Metric-only justifications are insufficient by rule, which is the first mitigation against the rung's novel threat: an item pool iteratively optimized against simulation diagnostics risks fitting LLM-respondent artifacts --- genre quirks, biography-channel idiosyncrasies --- rather than improving the instrument for humans.
+
+The iteration protocol is bounded in advance \pending{G11: bound and procedure to PR-9b}: a proposed maximum of two refine-and-re-run cycles within the characterization budget; every candidate logged in a change log with diagnostic, rationale, and action; advisor and committee review of the change log before the OHA v1.0 freeze; and a \textbf{final characterization run of the frozen pair} (OHA v1.0 against OHRA v1.0, frozen simulation) producing every number the paper and the bridge table report. Intermediate-cycle results are retained as provenance but are not the paper's results. Two standing boundaries from the proposal carry over verbatim in substance: the simulation can identify candidates for change but cannot confirm that a change improves the instrument for real respondents (confirmation is the pilot's function), and refinements are bounded by the frozen construct definition and six-domain architecture --- items move and change within that structure; the construct does not.
+
+\subsection{Analysis disciplines}
+\label{sec:design:disciplines}
+
+% Traceability: SRS three-targets note; SR-ANA-010 decomposition; 04 §4.6
+% controls-before-results ordering; CON-008 ConfidenceBounder.
+Four disciplines govern all Rung-3 analysis, three inherited and one specific to this rung. (1)~\textbf{Every reported comparison names its target class}: internal diagnostic (configured state; design feedback only), criterion-style comparison (within-simulation, shared generative assumptions --- the OHA--OHRA statistics live here, and the phrase ``criterion validity'' never modifies them in paper text), or published-benchmark comparison (external; none exists for these instruments, and any genre-adjacent published value used for context is labeled with contamination in full force). (2)~\textbf{Divergence is never reported raw}: cross-role divergence appears only decomposed into perception-attributable and distortion-attributable components via C3/C4, with the residual stated. (3)~\textbf{Controls are reported before characterization outcomes} in every results product --- floors, then nulls, then the profile --- so each statistic is read against what the floors and nulls already produce. (4)~\textbf{Confidence is computed, not asserted}: every profile entry and refinement action carries a confidence statement assembled from the banked Rung-1/Rung-2 verdicts and capped by them --- the characterization cannot be more trustworthy than the calibration it stands on, and Rung-2 shortfalls, if any, appear as named uncertainty terms in every affected entry.
+
+\subsection{Cohorts, power, and cost}
+\label{sec:design:power}
+
+% Traceability: 04 §4.5 cost formula; FORWARD_PLAN PR-3 power pattern; C-architecture
+% call cost; OHRA item count.
+A Rung-3 cell is a unit $\times$ scenario $\times$ timepoint schedule; total LLM calls scale as
+\[
+N_{\text{units}} \times M \times T \times I \times c_{\text{arch}} \times R,
+\]
+with $M$ members per unit, $T$ timepoints, $I$ items per administration, $c_{\text{arch}}$ calls per item for the selected architecture \pending{Phase 4; the leading candidate spends 11 calls/item}, and $R$ replications. The cost structure differs from the lower rungs in one dominant way: $I \approx 120$ when the OHA ($\sim$20) and OHRA ($\sim$100) are co-administered --- the OHRA is the cost driver, and co-administration cells (required for the agreement analyses, under family-partitioned item memory) are roughly six times the per-respondent cost of OHA-only cells. Scenario and trajectory analyses that do not need the OHRA at every timepoint use OHA-only schedules with OHRA anchors at registered timepoints, a design economy committed in PR-9b rather than improvised under budget pressure. Cohort sizes and replication counts are powered from measured variance inputs --- the C0 floor at Rung-3 concurrency and between-unit variance from pre-runs --- under the program's compression-conservative effect-size rule \pending{PR-9b power section; variance inputs do not exist yet}. No power statement is made in this draft; committing one now would be decoration.
+
+% =====================================================================
 \section{Results}
-TODO: Report the predicted measurement profile and uncertainty bounds.
+\label{sec:results}
+% =====================================================================
 
+\noindent\fbox{\begin{minipage}{0.95\textwidth}
+\small This section is a pre-registered shell. It is populated only from the final frozen-pair characterization run (program plan Phase~8, after the Rung-2 freeze), after PR-9a/PR-9b are committed and gate~G passes. Shells fix the reporting order --- controls before profile, attribution before interpretation --- before any number exists.
+\end{minipage}}
+
+\subsection{Controls first: floors, noise, nulls, and the gate}
+\label{sec:results:controls}
+\pending{Phase 8: C0 noise floor per instrument at Rung-3 serving concurrency; C1 genre-prior floors for OHA, OHRA, and the genre comparator, per architecture, with the comparative in-genre/out-of-genre reading; C2 persona-only null across all five matrix families; C3/C4 decomposition inputs; gate G verdict with encoding-fidelity margin. Table shell: control $\times$ statistic $\times$ value $\times$ floor-relative margin $\times$ verdict.}
+
+\subsection{The characterization profile}
+\label{sec:results:profile-main}
+\pending{Phase 8: (i) comparator-agreement structure --- domain-level convergent/discriminant matrix vs.\ designed correspondence, deviation flags; (ii) state discrimination --- ordinal verdicts and effect sizes per domain across classes; (iii) distortion robustness --- degradation by context condition and safety state, item-level topography vs.\ the pre-registered predictions, OHA-vs-OHRA graceful-degradation comparison with the length-matched control; (iv) temporal sensitivity --- detection latency by event type (with magnitude-sensitivity bands), false-change rate, cadence implication; (v) replication uncertainty --- seed stability per statistic, uncertainty decomposition. Every entry labeled by comparison-target class and carrying its CON-008-capped confidence statement.}
+
+\subsection{Item diagnostics and the refinement-action register}
+\label{sec:results:refinement}
+\pending{Phase 8: item $\times$ diagnostic $\times$ action $\times$ rationale class $\times$ confidence table; change-log summary across iteration cycles (bounded per Section~\ref{sec:design:refinement}); committee disposition; the frozen OHA v1.0 delta from the imported pool.}
+
+\subsection{The predicted measurement profile (pilot bridge)}
+\label{sec:results:profile}
+\pending{Phase 8: the bridge table --- one row per falsifiable prediction: predicted quantity, pilot estimator it binds to (role-stratified means under suppression rules; $r_{wg(j)}$-family agreement; domain-score orderings by role), pilot-commensurable predicted value/band with small-sample uncertainty at pilot $N$, and the pre-registered directional comparison rule. Plus anticipated failure modes (where the simulation expects the pilot to diverge and why).}
+
+\subsection{Boundary findings and the uncertainty statement handed to the pilot}
+\label{sec:results:boundary}
+\pending{Phase 8: assumption-sensitivity results (event magnitudes, state-vector composition, rule forms); uncertainty decomposition (instrument signal vs.\ methodological artifact); bridge-metric stability; the explicit list of questions the simulation cannot resolve and the pilot must --- this subsection is the paper's deliverable to the program even under partial failure.}
+
+% =====================================================================
 \section{Discussion}
-TODO: Explain implications for OHA refinement and the Phase 3 pilot.
+\label{sec:discussion}
+% =====================================================================
 
+\pending{Phase 8 for the outcome-contingent half of this section. The committed half follows.}
+
+\paragraph{What this characterization licenses, under its best outcome.} Under the top row of Table~\ref{tab:interpretation}, the program gains exactly two things, and the bounded wording is deliberate. First, an OHA v1.0 whose item pool has been stress-tested against the failure modes a brief organizational screener is most likely to exhibit --- domain drift, redundancy, distortion under low safety, slow event registration --- with every change documented, human-reviewed, and bounded by the frozen construct architecture. Second, a falsifiable predicted measurement profile, stated in the pilot's own estimators at the pilot's own scale, that converts the field pilot from an open-ended look at a new instrument into a directional test of specific predictions. Neither is validity evidence. The profile is a set of predictions whose first contact with reality is the pilot itself; agreement there provides bounded empirical evidence of alignment, and divergence is informative about both the instrument and the method --- the program has pre-committed that pilot findings take precedence over computational predictions for subsequent refinement.
+
+\paragraph{Transfer, inside the cap.} Whether calibrated response behavior at the clinical and family rungs licenses any trust at the organizational rung is the program's registered transfer hole, and the register currently caps all such language at \emph{speculation} pending the designated obscure-instrument experiment. This paper's design is deliberately robust to that cap: the deliverable is justified under the weakest standing reading --- genre-prior surfacing for instrument pre-screening --- and every stronger attribution must be earned by the control suite, not assumed from lower-rung success. If the transfer experiment resolves favorably before this rung executes, the profile's confidence statements strengthen by the registered amount; if it resolves unfavorably, the deliverable stands with genre-level attribution. The wind-tunnel disanalogy is at its maximum here, and the paper's position is that the honest response is not to argue it away but to make the deliverable independent of how it resolves.
+
+\paragraph{The dual reading, stated once.} Everything this paper reports admits two readings. Under the \emph{mechanism} reading, the frozen architecture reproduces organizational measurement behavior for reasons continuous with its lower-rung calibration, and the characterization profile describes how the OHA behaves in a structured multi-informant system. Under the \emph{genre-prior} reading, the model deploys absorbed priors about workplace-survey response behavior, structured by the apparatus, and the profile describes how the OHA interacts with those priors. The control suite measures which reading the evidence supports; the refinement deliverable survives both, because an item flagged as distortion-prone is worth a second look under either explanation of \emph{why} it was flagged. What changes between readings is the confidence carried into the pilot and the language the claims register permits --- and the verdict templates for both are pre-written.
+
+\paragraph{Lessons carried up, and one added.} The lower rungs contributed three design principles this rung inherits: measurement floors are properties of the full serving stack and are re-measured under each rung's run conditions; information channels lose exactly the information instruments are scaled on unless encoding fidelity is required and checked; and any layer built to produce a target phenomenon must be pre-registered and decomposable or it manufactures its own evidence. Rung~3 adds a fourth for staged LLM-based instrument characterization generally: \textbf{when the target has no benchmarks, pre-commitment moves from targets to interpretation}. At calibration rungs one pre-registers the values to hit; at a characterization rung there are no values, so what must be committed in advance is what every outcome pattern \emph{means} --- which patterns license which attributions, which actions, and which language. Table~\ref{tab:interpretation} is that commitment.
+
+% =====================================================================
+\section{Threats to Validity}
+\label{sec:threats}
+% =====================================================================
+
+% Traceability: program threat register T1-T6 rendered at Rung 3; review findings
+% 5, 8, 9 (new rung-specific threats); this section mirrors the machine-readable
+% register entries.
+This section is a first-class deliverable, mirroring the program's standing threat register; each entry names its control and the residual that survives it. T3 leads because this is the rung where it binds.
+
+\begin{description}[nosep]
+    \item[T3 --- The transfer hole (central at this rung).] The program's logic is wind-tunnel reasoning, and its honest disanalogy peaks here: the LLM's ``physics'' change between instruments it has memorized and instruments it has never seen. The OHA is the never-seen instrument; lower-rung calibration success cannot be assumed to transfer. \emph{Controls:} the designated obscure-but-real-instrument transfer experiment, sequenced before this rung's claims; the register's speculation cap on transfer language until it reports; a deliverable designed to stand on the genre-prior floor reading. \emph{Residual:} even a favorable transfer result is one instrument family; transfer to the organizational genre specifically is never directly tested before the pilot. This is the standing limitation on every claim in this paper.
+    \item[T1@R3 --- Contamination, inverted.] No instrument-specific answers exist in any corpus, but OHA-class items inhabit the in-corpus engagement/climate genre; the characterization could be genre recitation, structured by the apparatus. \emph{Controls:} per-instrument genre floors (C1) with the genre-comparator anchor; floor-dominance required for any machinery attribution; the pre-committed reframe row in Table~\ref{tab:interpretation}. \emph{Residual:} floors measure \emph{elicitable} priors, not all encoded knowledge; dominance narrows but does not eliminate the genre explanation.
+    \item[T2@R3 --- Injected versus emergent structure.] The org role$\to$perception rules are uncalibrated, design-posited parameters in a layer whose output is treated as diagnostic; distortion conditions are configured. ``Reproduced'' divergence and distortion could be the configuration echoing itself. \emph{Controls:} PR-9a rule registration with sourcing labels; C2 persona null; C3/C4 decomposition with the rule-injected share quantified; rules frozen at registration. \emph{Residual:} rule forms encode literature priors at best; decomposition attributes variance but cannot certify emergence.
+    \item[T4@R3 --- Biography-channel opacity and loss.] The state$\to$biography$\to$response mapping is an LLM transformation; organizational texture may be lossy exactly where instruments need it. \emph{Controls:} validator chain with the organizational-texture extension; encoding-fidelity measurement; binding gate G. \emph{Residual:} fidelity is measured against explicit-state responses, themselves model-generated; the reference is internal.
+    \item[T5@R3 --- Inherited nuisance calibration.] Sampling temperature was calibrated at Rung 1 to an individual-level stability target and is frozen; all repeated-administration statistics here are conditional on that setting. \emph{Controls:} honest labeling; no retuning; false-change rate under the stable trajectory reported beside change sensitivity. \emph{Residual:} organizational retest behavior was never separately tuned or validated.
+    \item[T6 --- Family-to-organization equivalence (now binding).] The relational machinery was calibrated on families; organizations differ in size, role structure, incentive structure, power asymmetry, and exit options. At Rung 2 this threat was a forward-looking caveat; here it is the operative limitation on the inheritance itself. \emph{Controls:} freeze-then-inherit discipline (no organizational retuning); explicit labeling of which machinery is calibrated-inherited versus configured-new; the characterization-confidence cap. \emph{Residual:} unresolved by design --- only the pilot, and eventually larger field studies, bear on it.
+    \item[Comparator non-independence.] OHA--OHRA agreement is built in twice (designed construct correspondence; shared generative state). \emph{Controls:} the levels-uninformative commitment of Section~\ref{sec:instruments:correspondence}; structure/deviation/degradation as the only licensed findings; the overlap-control pass against item duplication. \emph{Residual:} even structural deviations are computed under shared generative assumptions; the pilot is the first independent read.
+    \item[Instrument overfitting to the simulator.] Refinement optimizes the OHA against simulation diagnostics; the result could fit LLM-respondent artifacts rather than human respondents. \emph{Controls:} dual justification (diagnostic + human-evaluable rationale) per action; bounded iteration; committee review; pilot precedence over computational predictions. \emph{Residual:} the pilot is small; subtle simulator-fitting could survive it.
+    \item[Mechanical length asymmetry.] The OHRA's $\sim$5$\times$ item count advantage stabilizes its scores by aggregation alone. \emph{Controls:} length-matched fidelity controls in every comparative analysis. \emph{Residual:} matching length cannot match breadth; some OHRA advantage is legitimately content, and the decomposition is approximate.
+    \item[Construct underrepresentation of simulated organizations.] Simulated members do not play politics, fear retaliation in career terms, refuse surveys, attrit, or game metrics; no labor-market, customer, or financial environment exists; history is generated narrative. Any profile agreement with later field data is agreement \emph{despite} omitting known sources of organizational response variance, and is interpreted at the signature level, never the respondent level.
+\end{description}
+
+% =====================================================================
 \section{Conclusion}
-TODO: State the computational characterization contribution.
+\label{sec:conclusion}
+% =====================================================================
+
+This paper specifies the organizational rung of a staged calibration ladder for LLM-simulated survey respondents: the characterization --- explicitly not validation --- of a brief organizational-health screener against a purpose-built public-domain reference comparator, by a simulation whose every calibratable component arrives frozen from the rungs below and whose every new component arrives pre-registered, decomposable, and labeled. The rung's distinctive conditions are handled as design objects rather than caveats: contamination inverts from recall to genre and the floors are reinterpreted accordingly; comparator agreement is built in twice and its levels are pre-committed as uninformative; the tunable object inverts from simulation to instrument and the refinement loop is bounded against simulator-fitting; and the deliverable --- a refinement-hardened OHA v1.0 and a pilot-commensurable predicted measurement profile --- is constructed to survive the weakest defensible reading of everything beneath it. \pending{Phase 8: one-paragraph statement of what the executed characterization established, in the vocabulary of Table~\ref{tab:interpretation}.} Whatever the outcome, the rung discharges its program function: the field pilot that follows inherits either a characterized instrument with quantified, capped confidence, or an explicit, evidence-based statement of why the simulation could not characterize it --- and in both cases, the predictions it must test.
+
+% =====================================================================
+\appendix
+\section{Pre-registration skeletons (PR-9a / PR-9b)}
+\label{app:prereg}
+% =====================================================================
+
+Committed structure; contents are filled per Sections~\ref{sec:architecture}--\ref{sec:design} and gaps G2--G8/G11, then hash-anchored before any Rung-3 cell is inspected.
+
+\paragraph{PR-9a --- Organizational system specification; freeze boundary.}
+\begin{enumerate}[nosep]
+    \item Unit state vector and state-to-construct mapping, with the non-isomorphism rule (state $\neq$ OHA domains restated) checked; class map with ordinal-only bands; any design-derived absolute band labeled as such.
+    \item Role$\to$perception rule forms for frontline/supervisor/executive, each labeled \emph{literature-sourced} (with verified citation) or \emph{design-posited}; rules frozen at commit.
+    \item The frozen-versus-configured boundary, enumerated: frozen set (Rung-1 engine: architecture, weights, temperature; Rung-2 machinery: influence, pressure, perception mechanics) and configured set (scenarios, events, magnitudes, schedules, context factors, unit composition).
+    \item Event vocabulary with posited magnitudes (labeled) and the magnitude-sensitivity sweep design; trajectory family definitions.
+    \item Assessment-context factor levels (psychological-safety operationalization) and the predicted-threatening-item hypotheses with sources.
+    \item Organizational-texture validator checklist (presence checks, never back-calculability).
+    \item Disclosures: partial knowledge held at commit time (Rung-1/2 outcomes, floors, pre-run values).
+\end{enumerate}
+
+\paragraph{PR-9b --- Characterization matrix, controls, refinement rules, verdicts.}
+\begin{enumerate}[nosep]
+    \item The matrix: statistics per output family (agreement structure, discrimination, robustness, temporal, uncertainty), each labeled by comparison-target class; the comparator-usability floor (planned domain-level convergent threshold) and discriminant-ordering targets.
+    \item Control definitions and thresholds: C0--C5 and gate G, with per-instrument genre floors and the instrument-asymmetric floor-policy disclosure; floor-dominance margins in noise-floor multiples.
+    \item The genre comparator's role (or its exclusion), per the G8 decision.
+    \item Pilot-commensurability specification: unit sizes, role mixes, suppression rules, estimators ($r_{wg(j)}$ family; role-stratified means), small-sample uncertainty method, directional comparison rules for every bridge-table row.
+    \item Length-matched fidelity control definition (subset resampling rule).
+    \item Refinement decision rules: diagnostic$\to$action triggers, the dual-justification requirement, the iteration bound, change-log format, and the frozen-pair final-run rule.
+    \item Cohort sizes, replication counts, and the GPU budget envelope from measured variance inputs; OHRA-anchor scheduling economy.
+    \item Verdict templates for every row of Table~\ref{tab:interpretation}, pre-written.
+    \item Disclosures: which floors, pre-runs, and lower-rung results were seen before commit.
+\end{enumerate}
 
 \printbibliography
 
